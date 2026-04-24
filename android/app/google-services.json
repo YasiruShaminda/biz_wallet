@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "833128339078",
+    "project_id": "biz-wallet-a0af1",
+    "storage_bucket": "biz-wallet-a0af1.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:833128339078:android:bdd0043e7fdb7f7497a307",
+        "android_client_info": {
+          "package_name": "com.example.biz_wallet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJheAQYA4VVwL7usHQZo4pUj5TN51jhvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:833128339078:android:4e07ceb2027da90c97a307",
+        "android_client_info": {
+          "package_name": "com.ypluslabs.bizwallet"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyCJheAQYA4VVwL7usHQZo4pUj5TN51jhvw"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
