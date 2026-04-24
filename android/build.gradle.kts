@@ -27,6 +27,11 @@ subprojects {
                 sourceCompatibility = JavaVersion.VERSION_17
                 targetCompatibility = JavaVersion.VERSION_17
             }
+            // Patch missing namespace for old plugins (e.g. edge_detection 1.1.3)
+            if (android.namespace == null) {
+                android.namespace = project.group.toString().takeIf { it.isNotEmpty() }
+                    ?: "com.${project.name.replace("-", ".")}"
+            }
         }
         project.tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
             compilerOptions {
