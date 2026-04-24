@@ -211,7 +211,9 @@ class CardDetailScreen extends StatelessWidget {
         ],
       ),
     );
-  }(BuildContext context) {
+  }
+
+  Widget _buildPlaceholderCard(BuildContext context) {
     return Container(
       decoration: BoxDecoration(
         gradient: LinearGradient(

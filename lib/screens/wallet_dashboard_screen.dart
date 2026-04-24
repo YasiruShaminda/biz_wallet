@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import '../models/biz_card.dart';
 import '../providers/card_provider.dart';
+import '../widgets/contact_action_row.dart';
 import 'card_detail_screen.dart';
 import 'scan_extraction_screen.dart';
 
