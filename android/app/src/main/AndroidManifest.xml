@@ -42,6 +42,19 @@
         <meta-data
             android:name="io.flutter.embedding.android.EnableImpeller"
             android:value="false" />
+
+        <!-- Home screen widget receiver -->
+        <receiver
+            android:name=".DashboardWidgetProvider"
+            android:exported="true"
+            android:label="Biz Wallet Widget">
+            <intent-filter>
+                <action android:name="android.appwidget.action.APPWIDGET_UPDATE" />
+            </intent-filter>
+            <meta-data
+                android:name="android.appwidget.provider"
+                android:resource="@xml/chart_my_cash_widget_info" />
+        </receiver>
     </application>
     <queries>
         <intent>

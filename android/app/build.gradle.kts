@@ -36,6 +36,22 @@ android {
             signingConfig = signingConfigs.getByName("debug")
         }
     }
+
+    packaging {
+        resources {
+            excludes += setOf(
+                "META-INF/DEPENDENCIES",
+                "META-INF/LICENSE",
+                "META-INF/LICENSE.txt",
+                "META-INF/NOTICE",
+                "META-INF/NOTICE.txt",
+                "META-INF/*.RSA",
+                "META-INF/*.SF",
+                "META-INF/*.DSA",
+                "META-INF/versions/9/module-info.class"
+            )
+        }
+    }
 }
 
 flutter {
@@ -43,6 +59,15 @@ flutter {
 }
 
 dependencies {
+    // Apache POI for Excel (.xls and .xlsx) parsing
+    implementation("org.apache.poi:poi:5.3.0") {
+        exclude(group = "javax.xml.bind", module = "jaxb-api")
+        exclude(group = "org.apache.logging.log4j", module = "log4j-api")
+    }
+    implementation("org.apache.poi:poi-ooxml:5.3.0") {
+        exclude(group = "javax.xml.bind", module = "jaxb-api")
+        exclude(group = "org.apache.logging.log4j", module = "log4j-api")
+    }
 }
 
 tasks.withType<org.jetbrains.kotlin.gradle.tasks.KotlinCompile>().configureEach {
