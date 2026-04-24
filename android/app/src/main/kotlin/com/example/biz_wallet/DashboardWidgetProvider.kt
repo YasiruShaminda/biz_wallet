@@ -1,4 +1,4 @@
-package com.example.chart_my_cash
+package com.example.biz_wallet
 
 import android.app.PendingIntent
 import android.appwidget.AppWidgetManager

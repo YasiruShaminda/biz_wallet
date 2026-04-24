@@ -1,4 +1,4 @@
-package com.example.chart_my_cash
+package com.example.biz_wallet
 
 import android.os.Bundle
 import io.flutter.embedding.android.FlutterActivity
@@ -13,7 +13,7 @@ import java.text.SimpleDateFormat
 import java.util.Locale
 
 class MainActivity: FlutterActivity() {
-    private val CHANNEL = "com.example.chart_my_cash/xls_parser"
+    private val CHANNEL = "com.example.biz_wallet/xls_parser"
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
         super.configureFlutterEngine(flutterEngine)
