@@ -1,32 +1,19 @@
 import 'dart:io';
-import 'package:cunning_document_scanner/cunning_document_scanner.dart';
+import 'package:image_picker/image_picker.dart';
 
 class ScannerService {
-  /// Prompts the user to scan the front and then back of a business card.
-  /// Returns a list of two [File] objects: [frontImage, backImage].
-  /// Throws [ScanCancelledException] if the user cancels either scan.
-  Future<List<File>> scanCardSides() async {
-    final List<File> scannedFiles = [];
+  final ImagePicker _picker = ImagePicker();
 
-    // Scan front side
-    final List<String>? frontPaths =
-        await CunningDocumentScanner.getPictures(noOfPages: 1, isGalleryImportAllowed: true);
-
-    if (frontPaths == null || frontPaths.isEmpty) {
-      throw ScanCancelledException('Front side scan was cancelled.');
-    }
-    scannedFiles.add(File(frontPaths.first));
-
-    // Scan back side
-    final List<String>? backPaths =
-        await CunningDocumentScanner.getPictures(noOfPages: 1, isGalleryImportAllowed: true);
-
-    if (backPaths == null || backPaths.isEmpty) {
-      throw ScanCancelledException('Back side scan was cancelled.');
-    }
-    scannedFiles.add(File(backPaths.first));
-
-    return scannedFiles;
+  /// Opens the camera to capture a single card side.
+  /// Returns a [File] if the user takes the photo, or `null` if cancelled.
+  Future<File?> scanOneSide() async {
+    final XFile? photo = await _picker.pickImage(
+      source: ImageSource.camera,
+      imageQuality: 90,
+      preferredCameraDevice: CameraDevice.rear,
+    );
+    if (photo == null) return null;
+    return File(photo.path);
   }
 }
 

@@ -45,9 +45,6 @@ dependencies:
   # Image Picking / Camera
   image_picker: ^1.1.2
 
-  # Document Scanner
-  cunning_document_scanner: ^1.4.0
-
   # OCR
   google_mlkit_text_recognition: ^0.14.0
 

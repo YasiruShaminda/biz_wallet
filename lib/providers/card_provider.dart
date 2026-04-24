@@ -32,7 +32,7 @@ class CardProvider extends ChangeNotifier {
   Future<BizCard?> addCard({
     required BizCard draft,
     required File frontImageFile,
-    required File backImageFile,
+    File? backImageFile,
   }) async {
     _isLoading = true;
     _error = null;
@@ -46,7 +46,7 @@ class CardProvider extends ChangeNotifier {
       final saved = await _dbService.saveCard(
         card: cardWithId,
         frontImageFile: frontImageFile,
-        backImageFile: backImageFile,
+        backImageFile: backImageFile,  // null when card is front-only
       );
       _isLoading = false;
       notifyListeners();

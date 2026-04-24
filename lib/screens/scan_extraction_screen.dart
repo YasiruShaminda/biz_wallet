@@ -69,16 +69,28 @@ class _ScanExtractionScreenState extends State<ScanExtractionScreen> {
   Future<void> _startScan() async {
     setState(() => _isScanning = true);
     try {
-      final files = await _scannerService.scanCardSides();
+      // --- Scan front side ---
+      final frontFile = await _scannerService.scanOneSide();
+      if (frontFile == null) {
+        if (mounted) Navigator.pop(context);
+        return;
+      }
+      setState(() => _frontImage = frontFile);
+
+      // --- Ask whether there is a back side ---
+      final hasBack = await _askHasBackSide();
+      File? backFile;
+      if (hasBack) {
+        backFile = await _scannerService.scanOneSide();
+        // If user cancels back-side capture we continue with front only.
+      }
+
       setState(() {
-        _frontImage = files[0];
-        _backImage = files[1];
+        _backImage = backFile;
         _isScanning = false;
         _isExtracting = true;
       });
       await _runOcr();
-    } on ScanCancelledException {
-      if (mounted) Navigator.pop(context);
     } catch (e) {
       setState(() => _isScanning = false);
       if (mounted) {
@@ -90,11 +102,50 @@ class _ScanExtractionScreenState extends State<ScanExtractionScreen> {
     }
   }
 
+  Future<bool> _askHasBackSide() async {
+    if (!mounted) return false;
+    final result = await showDialog<bool>(
+      context: context,
+      barrierDismissible: false,
+      builder: (ctx) => AlertDialog(
+        backgroundColor: const Color(0xFF0F1524),
+        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
+        title: const Text(
+          'Back Side?',
+          style: TextStyle(color: Color(0xFFE0E8F0), fontFamily: 'Inter'),
+        ),
+        content: const Text(
+          'Does this business card have a back side to scan?',
+          style: TextStyle(color: Color(0xFFA0B4C4), fontFamily: 'Inter'),
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, false),
+            child: const Text(
+              'No, Front Only',
+              style: TextStyle(color: Color(0xFFA0B4C4), fontFamily: 'Inter'),
+            ),
+          ),
+          TextButton(
+            onPressed: () => Navigator.pop(ctx, true),
+            child: const Text(
+              'Yes, Scan Back',
+              style: TextStyle(color: Color(0xFF7DD3FC), fontFamily: 'Inter'),
+            ),
+          ),
+        ],
+      ),
+    );
+    return result ?? false;
+  }
+
   Future<void> _runOcr() async {
     try {
       final frontText = await _ocrService.extractText(_frontImage!);
-      final backText = await _ocrService.extractText(_backImage!);
-      final combined = '$frontText\n$backText';
+      final backText =
+          _backImage != null ? await _ocrService.extractText(_backImage!) : '';
+      final combined =
+          backText.isNotEmpty ? '$frontText\n$backText' : frontText;
       final parsed = _ocrService.parseCardData(combined);
 
       _phones = parsed.phones;
@@ -124,7 +175,7 @@ class _ScanExtractionScreenState extends State<ScanExtractionScreen> {
   }
 
   Future<void> _saveCard() async {
-    if (_frontImage == null || _backImage == null) return;
+    if (_frontImage == null) return;
 
     final phones = _phoneCtrl.text
         .split(',')
@@ -154,7 +205,7 @@ class _ScanExtractionScreenState extends State<ScanExtractionScreen> {
     final saved = await provider.addCard(
       draft: draft,
       frontImageFile: _frontImage!,
-      backImageFile: _backImage!,
+      backImageFile: _backImage,
     );
 
     if (!mounted) return;
@@ -401,6 +452,8 @@ class _ScanExtractionScreenState extends State<ScanExtractionScreen> {
                                   _frontImage = null;
                                   _backImage = null;
                                   _extractionComplete = false;
+                                  _isScanning = false;
+                                  _isExtracting = false;
                                   _businessNameCtrl.clear();
                                   _ownerNameCtrl.clear();
                                   _jobTitleCtrl.clear();

@@ -29,14 +29,15 @@ class DatabaseService {
     return await uploadTask.ref.getDownloadURL();
   }
 
-  /// Uploads front and back images to Storage, then saves the BizCard to Firestore.
+  /// Uploads front (and optionally back) images to Storage, then saves the BizCard to Firestore.
   Future<BizCard> saveCard({
     required BizCard card,
     required File frontImageFile,
-    required File backImageFile,
+    File? backImageFile,
   }) async {
     final frontUrl = await _uploadImage(frontImageFile, card.id, 'front');
-    final backUrl = await _uploadImage(backImageFile, card.id, 'back');
+    final backUrl =
+        backImageFile != null ? await _uploadImage(backImageFile, card.id, 'back') : '';
 
     final updatedCard = card.copyWith(
       frontImageUrl: frontUrl,
