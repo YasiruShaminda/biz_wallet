@@ -1,8 +1,15 @@
+import 'dart:io';
 import 'dart:ui';
 import 'package:flutter/material.dart';
 import '../models/biz_card.dart';
 import '../widgets/flip_card_widget.dart';
 import '../widgets/contact_action_row.dart';
+
+/// Returns the correct [ImageProvider] for a stored path or URL.
+ImageProvider _cardImage(String pathOrUrl) {
+  if (pathOrUrl.startsWith('http')) return NetworkImage(pathOrUrl);
+  return FileImage(File(pathOrUrl));
+}
 
 class CardDetailScreen extends StatelessWidget {
   final BizCard card;
@@ -11,8 +18,8 @@ class CardDetailScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final hasNetworkImages =
-        card.frontImageUrl.isNotEmpty && card.backImageUrl.isNotEmpty;
+    final hasFrontImage = card.frontImageUrl.isNotEmpty;
+    final hasBackImage = card.backImageUrl.isNotEmpty;
 
     return Scaffold(
       backgroundColor: const Color(0xFF0A0E1A),
@@ -79,12 +86,21 @@ class CardDetailScreen extends StatelessWidget {
                     SizedBox(
                       width: double.infinity,
                       height: 200,
-                      child: hasNetworkImages
+                      child: hasFrontImage && hasBackImage
                           ? FlipCardWidget(
-                              frontImageProvider: NetworkImage(card.frontImageUrl),
-                              backImageProvider: NetworkImage(card.backImageUrl),
+                              frontImageProvider: _cardImage(card.frontImageUrl),
+                              backImageProvider: _cardImage(card.backImageUrl),
                             )
-                          : _buildPlaceholderCard(context),
+                          : hasFrontImage
+                              ? ClipRRect(
+                                  borderRadius: BorderRadius.circular(20),
+                                  child: Image(
+                                    image: _cardImage(card.frontImageUrl),
+                                    fit: BoxFit.cover,
+                                    width: double.infinity,
+                                  ),
+                                )
+                              : _buildPlaceholderCard(context),
                     ),
                     const SizedBox(height: 24),
 

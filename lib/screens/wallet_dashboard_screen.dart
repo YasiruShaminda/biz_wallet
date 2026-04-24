@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:firebase_auth/firebase_auth.dart';
 import 'package:provider/provider.dart';
 import '../models/biz_card.dart';
 import '../providers/card_provider.dart';
@@ -329,10 +330,185 @@ class _WalletDashboardScreenState extends State<WalletDashboardScreen> {
   }
 
   Widget _buildProfileTab() {
-    return const Center(
-      child: Text(
-        'Profile & Backup',
-        style: TextStyle(color: Color(0xFFA0B4C4), fontFamily: 'Inter'),
+    return Consumer<CardProvider>(
+      builder: (context, provider, _) {
+        if (provider.isAuthenticated) {
+          return _buildSignedInProfile(context, provider, provider.currentUser!);
+        }
+        return _buildSignInPrompt(context, provider);
+      },
+    );
+  }
+
+  Widget _buildSignInPrompt(BuildContext context, CardProvider provider) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          Container(
+            width: 80,
+            height: 80,
+            decoration: BoxDecoration(
+              color: const Color(0x1A7DD3FC),
+              borderRadius: BorderRadius.circular(24),
+              border: Border.all(color: const Color(0x337DD3FC)),
+            ),
+            child: const Icon(Icons.cloud_off_outlined,
+                color: Color(0xFF7DD3FC), size: 38),
+          ),
+          const SizedBox(height: 24),
+          const Text(
+            'Cards Saved on Device',
+            style: TextStyle(
+              color: Color(0xFFE0E8F0),
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Inter',
+            ),
+          ),
+          const SizedBox(height: 10),
+          const Text(
+            'Sign in with Google to back up your cards to the cloud and access them from any device.',
+            textAlign: TextAlign.center,
+            style: TextStyle(
+                color: Color(0xFFA0B4C4), fontSize: 14, fontFamily: 'Inter'),
+          ),
+          const SizedBox(height: 32),
+          GestureDetector(
+            onTap: () async {
+              final ok = await provider.signInWithGoogle();
+              if (!ok && context.mounted) {
+                ScaffoldMessenger.of(context).showSnackBar(
+                  const SnackBar(
+                    content: Text('Sign-in failed. Please try again.'),
+                    backgroundColor: Color(0xFF3D1414),
+                  ),
+                );
+              }
+            },
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              decoration: BoxDecoration(
+                color: const Color(0x1A7DD3FC),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0x337DD3FC)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.login, color: Color(0xFF7DD3FC)),
+                  SizedBox(width: 10),
+                  Text(
+                    'Sign in with Google',
+                    style: TextStyle(
+                      color: Color(0xFF7DD3FC),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+
+  Widget _buildSignedInProfile(
+      BuildContext context, CardProvider provider, User user) {
+    return Padding(
+      padding: const EdgeInsets.all(32),
+      child: Column(
+        mainAxisAlignment: MainAxisAlignment.center,
+        children: [
+          CircleAvatar(
+            radius: 42,
+            backgroundColor: const Color(0x1A7DD3FC),
+            backgroundImage: user.photoURL != null
+                ? NetworkImage(user.photoURL!)
+                : null,
+            child: user.photoURL == null
+                ? const Icon(Icons.person,
+                    color: Color(0xFF7DD3FC), size: 42)
+                : null,
+          ),
+          const SizedBox(height: 16),
+          Text(
+            user.displayName ?? 'User',
+            style: const TextStyle(
+              color: Color(0xFFE0E8F0),
+              fontSize: 20,
+              fontWeight: FontWeight.w600,
+              fontFamily: 'Inter',
+            ),
+          ),
+          const SizedBox(height: 4),
+          Text(
+            user.email ?? '',
+            style: const TextStyle(
+                color: Color(0xFFA0B4C4),
+                fontSize: 14,
+                fontFamily: 'Inter'),
+          ),
+          const SizedBox(height: 12),
+          Container(
+            padding:
+                const EdgeInsets.symmetric(horizontal: 14, vertical: 5),
+            decoration: BoxDecoration(
+              color: const Color(0x267DD3FC),
+              borderRadius: BorderRadius.circular(20),
+              border: Border.all(color: const Color(0x337DD3FC)),
+            ),
+            child: const Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.cloud_done,
+                    color: Color(0xFF7DD3FC), size: 14),
+                SizedBox(width: 6),
+                Text(
+                  'Cloud Backup Active',
+                  style: TextStyle(
+                      color: Color(0xFF7DD3FC),
+                      fontSize: 12,
+                      fontFamily: 'Inter'),
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 32),
+          GestureDetector(
+            onTap: () => provider.signOut(),
+            child: Container(
+              padding:
+                  const EdgeInsets.symmetric(horizontal: 24, vertical: 14),
+              decoration: BoxDecoration(
+                color: const Color(0x1AFF6B6B),
+                borderRadius: BorderRadius.circular(14),
+                border: Border.all(color: const Color(0x33FF6B6B)),
+              ),
+              child: const Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  Icon(Icons.logout, color: Color(0xFFFF6B6B)),
+                  SizedBox(width: 10),
+                  Text(
+                    'Sign Out',
+                    style: TextStyle(
+                      color: Color(0xFFFF6B6B),
+                      fontSize: 16,
+                      fontWeight: FontWeight.w600,
+                      fontFamily: 'Inter',
+                    ),
+                  ),
+                ],
+              ),
+            ),
+          ),
+        ],
       ),
     );
   }

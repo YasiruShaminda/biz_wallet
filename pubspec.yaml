@@ -45,6 +45,18 @@ dependencies:
   # Image Picking / Camera
   image_picker: ^1.1.2
 
+  # Document Scanner with Edge Detection
+  edge_detection: ^1.1.3
+
+  # Permission handling (for camera)
+  permission_handler: ^12.0.0
+
+  # Local SQLite database (guest mode)
+  sqflite: ^2.4.1
+
+  # Path utilities
+  path: ^1.9.1
+
   # OCR
   google_mlkit_text_recognition: ^0.14.0
 

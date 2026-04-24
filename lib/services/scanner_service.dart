@@ -1,26 +1,33 @@
 import 'dart:io';
-import 'package:image_picker/image_picker.dart';
+import 'package:edge_detection/edge_detection.dart';
+import 'package:path/path.dart' as p;
+import 'package:path_provider/path_provider.dart';
+import 'package:permission_handler/permission_handler.dart';
 
 class ScannerService {
-  final ImagePicker _picker = ImagePicker();
-
-  /// Opens the camera to capture a single card side.
-  /// Returns a [File] if the user takes the photo, or `null` if cancelled.
+  /// Opens the native document scanner with edge detection.
+  /// Returns the cropped [File], or `null` if the user cancelled or
+  /// camera permission was denied.
   Future<File?> scanOneSide() async {
-    final XFile? photo = await _picker.pickImage(
-      source: ImageSource.camera,
-      imageQuality: 90,
-      preferredCameraDevice: CameraDevice.rear,
+    final status = await Permission.camera.request();
+    if (!status.isGranted) return null;
+
+    final dir = await getApplicationSupportDirectory();
+    final imagePath = p.join(
+      dir.path,
+      '${(DateTime.now().millisecondsSinceEpoch / 1000).round()}.jpeg',
     );
-    if (photo == null) return null;
-    return File(photo.path);
+
+    final success = await EdgeDetection.detectEdge(
+      imagePath,
+      canUseGallery: false,
+      androidScanTitle: 'Scan Business Card',
+      androidCropTitle: 'Adjust & Crop',
+      androidCropBlackWhiteTitle: 'B&W',
+      androidCropReset: 'Reset',
+    );
+
+    if (!success) return null;
+    return File(imagePath);
   }
-}
-
-class ScanCancelledException implements Exception {
-  final String message;
-  const ScanCancelledException(this.message);
-
-  @override
-  String toString() => 'ScanCancelledException: $message';
 }
